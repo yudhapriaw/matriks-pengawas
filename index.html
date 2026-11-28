@@ -59,11 +59,13 @@
 </style>
 </head>
 <body>
-<header><h1>Penjadwalan Pengawas Ujian (Drag and Drop) <small style="font-size:.65rem;opacity:.6">v14-nov</small></h1></header>
+<header><h1>Penjadwalan Pengawas Ujian (Drag and Drop) <small style="font-size:.65rem;opacity:.6">v15-nov</small></h1></header>
 <div class="bar">
   <label class="btn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg> Unggah Excel<input type="file" id="file" accept=".xlsx,.xls" hidden></label>
   <button class="alt" id="bSample"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg> Unduh Contoh</button>
   <button class="ok" id="bExport"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg> Ekspor Excel</button>
+  <button class="alt" id="bBackup" title="Simpan seluruh isi jadwal sebagai file cadangan"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Simpan Cadangan</button>
+  <label class="btn alt" title="Buka file cadangan (.json)"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg> Buka Cadangan<input type="file" id="fileBackup" accept=".json,application/json" hidden></label>
   <button class="danger" id="bClear"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg> Kosongkan Semua</button>
   <button class="alt" id="bView"></button>
   <span id="tabs"></span>
@@ -393,6 +395,35 @@ $('bExport').onclick = function () {
   pl.forEach(function (g) { XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(exportData(g).m), ('Matrix ' + g).replace(/[\\\/?*\[\]:]/g, '').slice(0, 31)); });
   XLSX.writeFile(wb, 'jadwal_pengawas.xlsx');
 };
+/* ---------- Cadangan (.json): simpan dan buka seluruh isi jadwal ---------- */
+function download(blob, name) {
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+}
+function loadBackup(text) {
+  var d;
+  try {
+    d = JSON.parse(text);
+    if (!d || d.app !== 'pengawas-dragdrop' || !Array.isArray(d.ex) || !Array.isArray(d.pr)) throw new Error('format');
+    d.ex.forEach(function (x) { if (!x || !x.tgl || !Array.isArray(x.names)) throw new Error('format'); });
+    d.pr.forEach(function (x) { if (!x || !x.nama) throw new Error('format'); x.off = x.off || {}; x.maks = x.maks || 2; });
+  } catch (err) { toast('File bukan cadangan jadwal pengawas yang valid.', true); return false; }
+  if (S.ex.length && !confirm('Memuat cadangan akan menimpa jadwal yang sedang terbuka. Lanjutkan?')) return false;
+  S.ex = d.ex; S.pr = d.pr; sortEx(); S.sel = null; S.prog = ''; save(); render();
+  toast('Cadangan dimuat: ' + S.ex.length + ' ujian, ' + S.pr.length + ' pengawas.');
+  return true;
+}
+$('bBackup').onclick = function () {
+  if (!S.ex.length) return toast('Belum ada data untuk dicadangkan.', true);
+  var n = new Date(), tgl = n.getFullYear() + '-' + ('0' + (n.getMonth() + 1)).slice(-2) + '-' + ('0' + n.getDate()).slice(-2);
+  download(new Blob([JSON.stringify({ app: 'pengawas-dragdrop', versi: 1, disimpan: n.toISOString(), ex: S.ex, pr: S.pr })], { type: 'application/json' }), 'cadangan_pengawas_' + tgl + '.json');
+  toast('Cadangan disimpan sebagai file .json.');
+};
+$('fileBackup').addEventListener('change', function (ev) {
+  var f = ev.target.files[0]; if (!f) return;
+  var rd = new FileReader(); rd.onload = function (e) { loadBackup(e.target.result); }; rd.readAsText(f); ev.target.value = '';
+});
 $('bView').onclick = function () { S.view = S.view === 'sum' ? '' : 'sum'; render(); };
 document.addEventListener('change', function (e) { if (e.target.id === 'hideIdle') { S.hideIdle = e.target.checked; render(); } });
 $('bClear').onclick = function () {
