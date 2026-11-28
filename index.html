@@ -39,18 +39,33 @@
   .card.p-s3{border-left:6px solid #198754}.card.p-s3 .tag,button.p-s3{background:#198754}
   button.pbtn:not(.on){opacity:.5}button.pbtn.on{box-shadow:0 0 0 3px rgba(0,0,0,.18)}
   .x{cursor:pointer;color:#b02a37;font-weight:700;padding-left:8px}
+  .ti{flex:1;min-width:0;width:100%;border:0;background:transparent;font:inherit;font-size:.8rem;outline:none;color:#222;padding:0}.ti::placeholder{color:#9a9a9a}
+  .dp{font-style:normal;color:#b02a37;cursor:pointer;padding-left:6px;visibility:hidden}.chip:hover .dp{visibility:visible}
+  .pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .pc{background:#fff;border-radius:10px;padding:10px 12px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .cnt{background:#e9eff5;color:#004A75;border-radius:10px;padding:1px 8px;font-size:.75rem;font-weight:700}
+  .sd{font-size:.78rem;font-weight:700;color:#004A75;margin:8px 0 3px}
+  .sr{display:flex;justify-content:space-between;gap:6px;font-size:.8rem;padding:4px 8px;border-radius:6px;background:#e7f5ec;margin-bottom:3px}
+  .sr.w{background:#fff3cd}.sr.dup{background:#f8d7da}
+  .sr.p-s1{border-left:4px solid #0d6efd}.sr.p-s1 .tag{background:#0d6efd}
+  .sr.p-s2{border-left:4px solid #fd7e14}.sr.p-s2 .tag{background:#fd7e14}
+  .sr.p-s3{border-left:4px solid #198754}.sr.p-s3 .tag{background:#198754}
+  .hint0{font-size:.8rem;color:#999}.sumbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:.85rem}
+  .tip{font-size:.74rem;color:#666;line-height:1.4;margin-bottom:8px}
   #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 18px;border-radius:8px;display:none;z-index:9;font-size:.9rem}
   #toast.err{background:#b02a37}
   .hint{font-size:.82rem;color:#555;line-height:1.5;padding:20px}
 </style>
 </head>
 <body>
-<header><h1>Penjadwalan Pengawas Ujian (Drag and Drop) <small style="font-size:.65rem;opacity:.6">v11-nov</small></h1></header>
+<header><h1>Penjadwalan Pengawas Ujian (Drag and Drop) <small style="font-size:.65rem;opacity:.6">v14-nov</small></h1></header>
 <div class="bar">
   <label class="btn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg> Unggah Excel<input type="file" id="file" accept=".xlsx,.xls" hidden></label>
   <button class="alt" id="bSample"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg> Unduh Contoh</button>
   <button class="ok" id="bExport"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg> Ekspor Excel</button>
   <button class="danger" id="bClear"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg> Kosongkan Semua</button>
+  <button class="alt" id="bView"></button>
   <span id="tabs"></span>
   <span id="stat"></span>
 </div>
@@ -61,10 +76,11 @@
   Sheet Pengawas: <code>Nama</code> + opsional <code>Maks_Per_Hari, Tidak_Bisa</code> (pisah dengan titik koma; isi tanggal atau <code>Tanggal|Sesi</code>).</div></div>
 </div>
 <div id="toast"></div>
+<datalist id="plist"></datalist>
 
 <script>
 var $ = function (id) { return document.getElementById(id); };
-var IC = { grid: '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>', cap: '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>' };
+var IC = { list: '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>', grid: '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>', cap: '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>' };
 var S = { ex: [], pr: [], sel: null, q: '', prog: '' }, KEY = 'pengawasDragDropV1';
 
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -158,15 +174,69 @@ function assign(nama, xi, i, from) {
   if (from) S.ex[from[0]].names[from[1]] = null;
   e.names[i] = nama; save(); render();
 }
+// Menempatkan nama yang diketik. Nama dicocokkan dengan daftar (tanpa beda huruf besar/kecil);
+// kalau belum ada, ditambahkan sebagai pengawas baru. Aturan bentrok tetap berlaku.
+function commitName(raw, xi, i) {
+  var nm = String(raw).trim().replace(/\s+/g, ' ');
+  if (!nm) return render();
+  var p = S.pr.filter(function (x) { return x.nama.toLowerCase() === nm.toLowerCase() || (norm(nm) && norm(x.nama) === norm(nm)); })[0];
+  var name = p ? p.nama : nm, e = S.ex[xi], c = conflict(name, e, xi, i);
+  if (c) { toast(name + ' sudah bertugas di ruang ' + c.ruang + ' pada ' + e.tgl + ' ' + sesLabel(e.sesi, e.jam ? [e.jam] : []) + '.', true); return render(); }
+  if (!p) S.pr.push({ nama: name, maks: 2, off: {} });
+  e.names[i] = name; save(); render();
+  toast(name + (p ? '' : ' (pengawas baru)') + ' ditempatkan: ' + e.ruang + ', ' + sesLabel(e.sesi, e.jam ? [e.jam] : []) + '.');
+}
+function summaryHtml() {
+  if (!S.ex.length) return '<div class="hint">Belum ada data.</div>';
+  var q = norm(S.q), by = {}, cards = '', active = 0;
+  S.ex.forEach(function (e, xi) { e.names.forEach(function (n, i) { if (n) (by[n] = by[n] || []).push({ e: e, xi: xi, i: i }); }); });
+  S.pr.forEach(function (p) {
+    var list = by[p.nama] || [], days = [], html = '';
+    if (list.length) active++;
+    if ((q && norm(p.nama).indexOf(q) === -1) || (!list.length && S.hideIdle)) return;
+    list.forEach(function (a) {
+      var k = dk(a.e), d = days.filter(function (x) { return x.k === k; })[0];
+      if (!d) { d = { k: k, a: [] }; days.push(d); } d.a.push(a);
+    });
+    days.forEach(function (d) {
+      html += '<div class="sd">' + esc(dayLabel(d.k)) + '</div>';
+      d.a.forEach(function (a) {
+        var w = warns(p.nama, a.xi), dup = conflict(p.nama, a.e, a.xi, a.i), tip = w.concat(dup ? ['Bentrok dengan ruang ' + dup.ruang] : []).join(', ');
+        html += '<div class="sr' + (dup ? ' dup' : w.length ? ' w' : '') + (a.e.prog ? ' p-' + norm(a.e.prog) : '') + '" title="' + esc(tip) + '"><span><b>' + esc(sesLabel(a.e.sesi, a.e.jam ? [a.e.jam] : [])) + '</b> · ' + esc(a.e.ruang) +
+          (a.e.mk ? ' <small>' + esc(a.e.mk) + '</small>' : '') + (a.e.prog ? ' <span class="tag">' + esc(a.e.prog) + '</span>' : '') + (tip ? ' ⚠' : '') +
+          '</span><span class="x" data-del="' + a.xi + ':' + a.i + '" title="Hapus tugas ini">×</span></div>';
+      });
+    });
+    cards += '<div class="pc"><div class="ph"><b>' + esc(p.nama) + '</b><span class="cnt">' + list.length + ' tugas</span></div>' + (html || '<div class="hint0">Belum bertugas</div>') + '</div>';
+  });
+  return '<div class="sumbar"><span>' + active + ' pengawas bertugas, ' + (S.pr.length - active) + ' belum bertugas</span>' +
+    '<label><input type="checkbox" id="hideIdle"' + (S.hideIdle ? ' checked' : '') + '> Sembunyikan yang belum bertugas</label></div><div class="pcs">' + (cards || '<div class="hint0">Tidak ada yang cocok.</div>') + '</div>';
+}
+function ringkasanData() {
+  var rows = [['Pengawas', 'Jumlah Tugas', 'Hari / Tanggal', 'Jam', 'Ruang', 'Mata Kuliah', 'Program']];
+  S.pr.forEach(function (p) {
+    var any = false, tot = cnt(p.nama);
+    S.ex.forEach(function (e) {
+      e.names.forEach(function (n) {
+        if (n !== p.nama) return; any = true;
+        var tm = sesKey(e.sesi)[0] === 0;
+        rows.push([p.nama, tot, dayLabel(e.tgl), e.jam || (tm ? e.sesi : 'Sesi ' + e.sesi), e.ruang, e.mk, e.prog || '']);
+      });
+    });
+    if (!any) rows.push([p.nama, 0, '', '', '', '', '']);
+  });
+  return rows;
+}
 function cnt(n) { var c = 0; S.ex.forEach(function (o) { o.names.forEach(function (x) { if (x === n) c++; }); }); return c; }
 
 /* ---------- Render ---------- */
 function render() {
+  $('plist').innerHTML = S.pr.map(function (p) { return '<option value="' + esc(p.nama) + '">'; }).join('');
   var q = norm(S.q);
-  $('side').innerHTML = '<input id="q" placeholder="Cari pengawas..." value="' + esc(S.q) + '"><div id="chips">' +
+  $('side').innerHTML = '<input id="q" placeholder="Cari pengawas..." value="' + esc(S.q) + '"><div class="tip">Seret nama ke kotak jadwal, atau ketik langsung di kotak (ada saran nama). Klik dua kali nama yang sudah terisi untuk mengubahnya.</div><div id="chips">' +
     S.pr.map(function (p, i) {
       if (q && norm(p.nama).indexOf(q) === -1) return '';
-      return '<div class="chip' + (S.sel === i ? ' sel' : '') + '" draggable="true" data-drag="p:' + i + '" data-p="' + i + '"><span>' + esc(p.nama) + '</span><b>' + cnt(p.nama) + '</b></div>';
+      return '<div class="chip' + (S.sel === i ? ' sel' : '') + '" draggable="true" data-drag="p:' + i + '" data-p="' + i + '"><span>' + esc(p.nama) + '</span><b>' + cnt(p.nama) + '</b><i class="dp" data-dp="' + i + '" title="Hapus pengawas dari daftar">×</i></div>';
     }).join('') + '</div>';
   var qi = $('q'); qi.oninput = function () { S.q = qi.value; var pos = qi.selectionStart; render(); var n = $('q'); n.focus(); n.setSelectionRange(pos, pos); };
 
@@ -193,13 +263,15 @@ function render() {
           if (n) {
             filled++; var w = warns(n, xi), dup = conflict(n, e, xi, i); if (w.length || dup) wn++;
             h += '<div class="slot f' + (w.length ? ' w' : '') + (dup ? ' dup' : '') + '" draggable="true" data-drag="s:' + xi + ':' + i + '" data-x="' + xi + '" data-i="' + i + '" title="' + esc(w.concat(dup ? ['Bentrok dengan ruang ' + dup.ruang + (dup.prog ? ' (' + dup.prog + ')' : '')] : []).join(', ')) + '"><span>' + esc(n) + (w.length || dup ? ' ⚠' : '') + '</span><span class="x" data-rm="1">×</span></div>';
-          } else h += '<div class="slot" data-x="' + xi + '" data-i="' + i + '">kosong</div>';
+          } else h += '<div class="slot" data-x="' + xi + '" data-i="' + i + '"><input class="ti" list="plist" placeholder="ketik / seret nama" autocomplete="off"></div>';
         });
         return h + '</div>';
       }).join('') + '</div></div>';
     }).join('') + '</div>';
   }).join('') : $('grid').innerHTML;
   if (dates.length) $('stat').textContent = 'Terisi ' + filled + ' / ' + total + ' slot' + (wn ? ' · ' + wn + ' peringatan' : '');
+  $('bView').innerHTML = S.view === 'sum' ? IC.grid + ' Kembali ke Jadwal' : IC.list + ' Ringkasan Pengawas';
+  if (S.view === 'sum') $('grid').innerHTML = summaryHtml();
 }
 
 /* ---------- Drag and drop + klik ---------- */
@@ -231,12 +303,48 @@ document.addEventListener('drop', function (e) {
 });
 document.addEventListener('click', function (e) {
   var tb = e.target.closest('[data-prog]'); if (tb) { S.prog = tb.dataset.prog; return render(); }
+  var dl = e.target.closest('[data-del]');
+  if (dl) { var pr = dl.dataset.del.split(':'); S.ex[+pr[0]].names[+pr[1]] = null; save(); return render(); }
+  var dp = e.target.closest('[data-dp]');
+  if (dp) {
+    var pi = +dp.dataset.dp, pn = S.pr[pi].nama, k = cnt(pn);
+    if (k && !confirm('Hapus "' + pn + '" dari daftar? ' + k + ' tugasnya ikut dikosongkan.')) return;
+    S.ex.forEach(function (o) { o.names = o.names.map(function (n) { return n === pn ? null : n; }); });
+    S.pr.splice(pi, 1); S.sel = null; save(); return render();
+  }
   var rm = e.target.closest('[data-rm]');
   if (rm) { var s = rm.closest('.slot'); S.ex[+s.dataset.x].names[+s.dataset.i] = null; save(); return render(); }
   var c = e.target.closest('.chip');
   if (c) { S.sel = S.sel === +c.dataset.p ? null : +c.dataset.p; return render(); }
   var sl = e.target.closest('.slot');
   if (sl && !sl.classList.contains('f') && S.sel !== null) assign(S.pr[S.sel].nama, +sl.dataset.x, +sl.dataset.i, null); // alternatif untuk layar sentuh
+});
+
+/* ---------- Ketik nama langsung di kotak ---------- */
+function finishInput(inp) {
+  if (inp.dataset.done) return; inp.dataset.done = '1';
+  var sl = inp.closest('.slot'); if (!sl) return;
+  var v = inp.value.trim();
+  if (v && v !== (inp.dataset.orig || '')) commitName(v, +sl.dataset.x, +sl.dataset.i);
+  else if (inp.dataset.orig !== undefined) render(); // batal mengubah: kembalikan tampilan
+}
+function isTi(el) { return el && el.classList && el.classList.contains('ti'); }
+document.addEventListener('focusout', function (e) { if (isTi(e.target)) finishInput(e.target); });
+document.addEventListener('keydown', function (e) {
+  if (!isTi(e.target)) return;
+  if (e.key === 'Enter') { e.preventDefault(); finishInput(e.target); }
+  else if (e.key === 'Escape') { e.target.dataset.done = '1'; render(); }
+});
+document.addEventListener('input', function (e) { // memilih saran dari daftar langsung menempatkan nama
+  var t = e.target; if (!isTi(t)) return;
+  if ((!e.inputType || e.inputType === 'insertReplacementText') && S.pr.some(function (p) { return p.nama === t.value; })) finishInput(t);
+});
+document.addEventListener('dblclick', function (e) { // ubah nama yang sudah terisi
+  var sl = e.target.closest && e.target.closest('.slot.f'); if (!sl || e.target.closest('[data-rm]')) return;
+  var xi = +sl.dataset.x, i = +sl.dataset.i, inp = document.createElement('input');
+  inp.className = 'ti'; inp.setAttribute('list', 'plist'); inp.setAttribute('autocomplete', 'off');
+  inp.value = inp.dataset.orig = S.ex[xi].names[i];
+  sl.draggable = false; sl.replaceChild(inp, sl.querySelector('span')); inp.focus(); inp.select();
 });
 
 /* ---------- Excel ---------- */
@@ -280,10 +388,13 @@ $('bExport').onclick = function () {
   var d = exportData(), wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(d.m), 'Matrix');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(d.list), 'Daftar');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ringkasanData()), 'Ringkasan');
   var pl = []; S.ex.forEach(function (e) { if (e.prog && pl.indexOf(e.prog) === -1) pl.push(e.prog); });
   pl.forEach(function (g) { XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(exportData(g).m), ('Matrix ' + g).replace(/[\\\/?*\[\]:]/g, '').slice(0, 31)); });
   XLSX.writeFile(wb, 'jadwal_pengawas.xlsx');
 };
+$('bView').onclick = function () { S.view = S.view === 'sum' ? '' : 'sum'; render(); };
+document.addEventListener('change', function (e) { if (e.target.id === 'hideIdle') { S.hideIdle = e.target.checked; render(); } });
 $('bClear').onclick = function () {
   if (S.ex.length && confirm('Kosongkan semua penugasan?')) { S.ex.forEach(function (e) { e.names = e.names.map(function () { return null; }); }); save(); render(); }
 };
