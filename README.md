@@ -88,7 +88,7 @@ Contoh:
 |---|---|
 | **Kartu memudar dengan bingkai merah** saat menyeret | Pengawas itu sudah bertugas di waktu yang sama (atau jam yang beririsan) di ruang lain, sehingga tidak bisa ditempatkan di sana. Penempatan ditolak dan muncul pesan. |
 | **Kotak merah** | Bentrok yang sudah ada di data awal (misalnya dari kolom `Pengawas_x`). |
-| **Kotak kuning dengan tanda ⚠** | Penempatan tetap diizinkan, tetapi melanggar salah satu aturan lunak: tanggal ditandai `Tidak_Bisa`, pengawas adalah dosen pengampu ujian itu, atau melebihi `Maks_Per_Hari`. Arahkan kursor ke kotak untuk melihat alasannya. |
+| **Kotak kuning dengan tanda ⚠** | Penempatan tetap diizinkan, tetapi melanggar salah satu aturan lunak: tanggal ditandai `Tidak_Bisa`, pengawas adalah tendik atau dosen pengampu ujian itu, atau melebihi `Maks_Per_Hari`. Arahkan kursor ke kotak untuk melihat alasannya. |
 
 Jam yang hanya bersambung (misalnya selesai 10.00 dan mulai 10.00) tidak dianggap bentrok.
 
