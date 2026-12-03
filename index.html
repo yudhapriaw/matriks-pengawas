@@ -14,7 +14,9 @@
   button,.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border:0;border-radius:10px;transition:filter .15s,transform .05s;background:#004A75;color:#fff;font-weight:700;cursor:pointer;font-size:.85rem}
   .alt{background:#6c757d}
   button:hover,.btn:hover{filter:brightness(1.12)}button:active,.btn:active{transform:scale(.97)}
-  svg.i{width:16px;height:16px;flex:none}.ok{background:#198754}.danger{background:#b02a37}
+  svg.i{width:16px;height:16px;flex:none}
+  /* warna tombol di bar atas: tiap fungsi punya warna sendiri */
+  #bSample{background:#0e7490}#bBackup{background:#b7791f}.btn.b-open{background:#7c3aed}#bView{background:#4f46e5}.ok{background:#198754}.danger{background:#b02a37}
   #stat{margin-left:auto;font-size:.85rem}
   .main{display:grid;grid-template-columns:250px 1fr;gap:16px;padding:16px 20px;align-items:start}
   @media(max-width:760px){.main{grid-template-columns:1fr}}
@@ -51,6 +53,7 @@
   .sr.p-s1{border-left:4px solid #0d6efd}.sr.p-s1 .tag{background:#0d6efd}
   .sr.p-s2{border-left:4px solid #fd7e14}.sr.p-s2 .tag{background:#fd7e14}
   .sr.p-s3{border-left:4px solid #198754}.sr.p-s3 .tag{background:#198754}
+  .fb{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600}
   .hint0{font-size:.8rem;color:#999}.sumbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:.85rem}
   .tip{font-size:.74rem;color:#666;line-height:1.4;margin-bottom:8px}
   #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 18px;border-radius:8px;display:none;z-index:9;font-size:.9rem}
@@ -59,13 +62,13 @@
 </style>
 </head>
 <body>
-<header><h1>Penjadwalan Pengawas Ujian (Drag and Drop) <small style="font-size:.65rem;opacity:.6">v15-nov</small></h1></header>
+<header><h1>Penjadwalan Pengawas Ujian (Drag and Drop) <small style="font-size:.65rem;opacity:.6">v18-nov</small></h1></header>
 <div class="bar">
   <label class="btn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg> Unggah Excel<input type="file" id="file" accept=".xlsx,.xls" hidden></label>
   <button class="alt" id="bSample"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg> Unduh Contoh</button>
   <button class="ok" id="bExport"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg> Ekspor Excel</button>
   <button class="alt" id="bBackup" title="Simpan seluruh isi jadwal sebagai file cadangan"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Simpan Cadangan</button>
-  <label class="btn alt" title="Buka file cadangan (.json)"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg> Buka Cadangan<input type="file" id="fileBackup" accept=".json,application/json" hidden></label>
+  <label class="btn b-open" title="Buka file cadangan (.json)"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg> Buka Cadangan<input type="file" id="fileBackup" accept=".json,application/json" hidden></label>
   <button class="danger" id="bClear"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg> Kosongkan Semua</button>
   <button class="alt" id="bView"></button>
   <span id="tabs"></span>
@@ -74,7 +77,7 @@
 <div class="main">
   <div id="side"></div>
   <div id="grid"><div class="hint">Unggah file Excel (sheet <b>Jadwal</b> dan <b>Pengawas</b>), atau unduh contoh dulu untuk melihat formatnya.<br>
-  Sheet Jadwal: <code>Tanggal, Sesi, Ruang</code> + opsional <code>Program, Jam, Mata_Kuliah, Dosen, Jumlah_Pengawas, Pengawas_1, Pengawas_2</code> (isi <code>Pengawas_x</code> untuk jadwal yang pengawasnya sudah ada, misalnya S1).<br>
+  Sheet Jadwal: <code>Tanggal, Sesi, Ruang</code> + opsional <code>Program, Jam, Mata_Kuliah, Dosen, Jumlah_Pengawas (bawaan 1), Pengawas_1</code> (isi <code>Pengawas_x</code> untuk jadwal yang pengawasnya sudah ada, misalnya S1).<br>
   Sheet Pengawas: <code>Nama</code> + opsional <code>Maks_Per_Hari, Tidak_Bisa</code> (pisah dengan titik koma; isi tanggal atau <code>Tanggal|Sesi</code>).</div></div>
 </div>
 <div id="toast"></div>
@@ -188,10 +191,17 @@ function commitName(raw, xi, i) {
   e.names[i] = name; save(); render();
   toast(name + (p ? '' : ' (pengawas baru)') + ' ditempatkan: ' + e.ruang + ', ' + sesLabel(e.sesi, e.jam ? [e.jam] : []) + '.');
 }
+function progButtons() { // tombol Semua / S1 / S2 (urut abjad), dipakai di bar atas dan di ringkasan
+  var progs = []; S.ex.forEach(function (e) { var g = e.prog || ''; if (g && progs.indexOf(g) === -1) progs.push(g); }); progs.sort();
+  return progs.length ? ['Semua'].concat(progs).map(function (g) {
+    var v = g === 'Semua' ? '' : g;
+    return '<button class="' + (v ? 'pbtn p-' + norm(v) + (S.prog === v ? ' on' : '') : (S.prog === v ? '' : 'alt')) + '" data-prog="' + esc(v) + '">' + (g === 'Semua' ? IC.grid : IC.cap) + esc(g) + '</button>';
+  }).join(' ') : '';
+}
 function summaryHtml() {
   if (!S.ex.length) return '<div class="hint">Belum ada data.</div>';
   var q = norm(S.q), by = {}, cards = '', active = 0;
-  S.ex.forEach(function (e, xi) { e.names.forEach(function (n, i) { if (n) (by[n] = by[n] || []).push({ e: e, xi: xi, i: i }); }); });
+  S.ex.forEach(function (e, xi) { if (S.prog && (e.prog || '') !== S.prog) return; e.names.forEach(function (n, i) { if (n) (by[n] = by[n] || []).push({ e: e, xi: xi, i: i }); }); });
   S.pr.forEach(function (p) {
     var list = by[p.nama] || [], days = [], html = '';
     if (list.length) active++;
@@ -211,7 +221,8 @@ function summaryHtml() {
     });
     cards += '<div class="pc"><div class="ph"><b>' + esc(p.nama) + '</b><span class="cnt">' + list.length + ' tugas</span></div>' + (html || '<div class="hint0">Belum bertugas</div>') + '</div>';
   });
-  return '<div class="sumbar"><span>' + active + ' pengawas bertugas, ' + (S.pr.length - active) + ' belum bertugas</span>' +
+  var pb = progButtons();
+  return '<div class="sumbar">' + (pb ? '<span class="fb">Tampilkan: ' + pb + '</span>' : '') + '<span>' + active + ' pengawas bertugas, ' + (S.pr.length - active) + ' belum bertugas' + (S.prog ? ' di ' + esc(S.prog) : '') + '</span>' +
     '<label><input type="checkbox" id="hideIdle"' + (S.hideIdle ? ' checked' : '') + '> Sembunyikan yang belum bertugas</label></div><div class="pcs">' + (cards || '<div class="hint0">Tidak ada yang cocok.</div>') + '</div>';
 }
 function ringkasanData() {
@@ -242,10 +253,7 @@ function render() {
     }).join('') + '</div>';
   var qi = $('q'); qi.oninput = function () { S.q = qi.value; var pos = qi.selectionStart; render(); var n = $('q'); n.focus(); n.setSelectionRange(pos, pos); };
 
-  var progs = []; S.ex.forEach(function (e) { var g = e.prog || ''; if (g && progs.indexOf(g) === -1) progs.push(g); });
-  $('tabs').innerHTML = progs.length ? ['Semua'].concat(progs).map(function (g) {
-    var v = g === 'Semua' ? '' : g; return '<button class="' + (v ? 'pbtn p-' + norm(v) + (S.prog === v ? ' on' : '') : (S.prog === v ? '' : 'alt')) + '" data-prog="' + esc(v) + '">' + (g === 'Semua' ? IC.grid : IC.cap) + esc(g) + '</button>';
-  }).join(' ') : '';
+  $('tabs').innerHTML = progButtons();
   var dates = [], total = 0, filled = 0, wn = 0;
   S.ex.forEach(function (e, xi) {
     if (S.prog && (e.prog || '') !== S.prog) return;
@@ -361,7 +369,7 @@ $('file').addEventListener('change', function (ev) {
     try {
       var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
       S.ex = sheetRows(wb, 'jadwal', 0).map(function (r) {
-        var n = parseInt(pick(r, ['jumlahpengawas']), 10) || 2, names = [], t = splitTgl(pick(r, ['tanggal', 'tgl'])); var pre = []; for (var k in r) if (/^pengawas\d*$/.test(norm(k))) String(r[k]).split(/[;\n]/).forEach(function (x) { x = x.trim(); if (x) pre.push(x); });
+        var n = parseInt(pick(r, ['jumlahpengawas']), 10) || 1, names = [], t = splitTgl(pick(r, ['tanggal', 'tgl'])); var pre = []; for (var k in r) if (/^pengawas\d*$/.test(norm(k))) String(r[k]).split(/[;\n]/).forEach(function (x) { x = x.trim(); if (x) pre.push(x); });
         if (pre.length > n) n = pre.length; names = pre.slice(); while (names.length < n) names.push(null);
         return { tgl: t.tgl, sesi: pick(r, ['sesi']) || pickJam(r) || t.jam, jam: pick(r, ['sesi']) ? (pickJam(r) || t.jam) : '', ruang: pick(r, ['ruang', 'ruangan']), mk: pick(r, ['matakuliah', 'mk']), dosen: pick(r, ['dosen']), prog: pick(r, ['program', 'prodi', 'jenjang']), names: names };
       }).filter(function (x) { return x.tgl && x.ruang; });
@@ -432,12 +440,12 @@ $('bClear').onclick = function () {
 $('bSample').onclick = function () {
   var wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
-    ['Tanggal', 'Sesi', 'Jam', 'Ruang', 'Mata_Kuliah', 'Dosen', 'Jumlah_Pengawas', 'Program', 'Pengawas_1', 'Pengawas_2'],
-    ['2026-12-01', '1', '08.00-10.00', 'R101', 'Agronomi', 'Dr. Budi', 2, 'S1', 'Pak Joko', 'Bu Maya'],
-    ['2026-12-01', '1', '08.00-10.00', 'R102', 'Ilmu Tanah', 'Dr. Sari', 2, 'S1', 'Dr. Rina', ''],
-    ['2026-12-01', '2', '08.30-10.30', 'R201', 'Manajemen Lahan', 'Dr. Andi', 2, 'S2', '', ''],
-    ['2026-12-01', '3', '10.30-12.00', 'R101', 'Hama dan Penyakit', 'Dr. Andi', 2, 'S1', 'Pak Joko', ''],
-    ['2026-12-02', '1', '08.00-10.00', 'R101', 'Statistika', 'Dr. Rina', 2, 'S2', '', '']]), 'Jadwal');
+    ['Tanggal', 'Sesi', 'Jam', 'Ruang', 'Mata_Kuliah', 'Dosen', 'Jumlah_Pengawas', 'Program', 'Pengawas_1'],
+    ['2026-12-01', '1', '08.00-10.00', 'R101', 'Agronomi', 'Dr. Budi', 1, 'S1', 'Pak Joko'],
+    ['2026-12-01', '1', '08.00-10.00', 'R102', 'Ilmu Tanah', 'Dr. Sari', 1, 'S1', 'Dr. Rina'],
+    ['2026-12-01', '2', '08.30-10.30', 'R201', 'Manajemen Lahan', 'Dr. Andi', 1, 'S2', ''],
+    ['2026-12-01', '3', '10.30-12.00', 'R101', 'Hama dan Penyakit', 'Dr. Andi', 1, 'S1', 'Pak Joko'],
+    ['2026-12-02', '1', '08.00-10.00', 'R101', 'Statistika', 'Dr. Rina', 1, 'S2', '']]), 'Jadwal');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([
     ['Nama', 'Maks_Per_Hari', 'Tidak_Bisa'], ['Dr. Budi', 2, '2026-12-02'], ['Dr. Sari', 2, ''], ['Dr. Andi', 1, '2026-12-01|2'],
     ['Dr. Rina', 2, ''], ['Pak Joko', 2, ''], ['Bu Maya', 2, '']]), 'Pengawas');
